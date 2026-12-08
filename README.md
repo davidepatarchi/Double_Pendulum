@@ -1,5 +1,7 @@
 # Double Pendulum
 
+(`THIS IS NOT THE FINAL VERSION OF THE PROJECT, I'M STILL WORKING ON IT`)
+
 A numerical simulation of the double pendulum, implemented in **C++20** with **SFML 3** for real-time visualization, **CMake** for build configuration, and **Python** for data analysis.
 
 The project combines classical mechanics, numerical integration, software testing, and scientific data analysis. Initial conditions can be specified from the command line or set interactively by dragging the pendulum masses.
