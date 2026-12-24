@@ -15,22 +15,6 @@ State State::operator*(double x) {
 // STATE
 
 // DOUBLE PENDULUM
-void DoublePendulum::check_mass() {
-  if (mass1_ <= 0. || isfinite(mass1_) == false) {
-    throw std::invalid_argument("Error: invalid mass1");
-  }
-  if (mass2_ <= 0. || isfinite(mass2_) == false) {
-    throw std::invalid_argument("Error: invalid mass2");
-  }
-}
-void DoublePendulum::check_lenght() {
-  if (lenght1_ <= 0. || isfinite(lenght1_) == false) {
-    throw std::invalid_argument("Error: invalid lenght1");
-  }
-  if (lenght2_ <= 0. || isfinite(lenght2_) == false) {
-    throw std::invalid_argument("Error: invalid lenght2");
-  }
-}
 void DoublePendulum::check_state() {
   if (isfinite(state_.theta1) == false || isfinite(state_.theta2) == false ||
       isfinite(state_.omega1) == false || isfinite(state_.omega2) == false) {
@@ -38,39 +22,28 @@ void DoublePendulum::check_state() {
   }
 }
 
-DoublePendulum::DoublePendulum(double lenght1, double mass1, double lenght2,
-                               double mass2, State &state)
-    : lenght1_{lenght1}, mass1_{mass1}, lenght2_{lenght2}, mass2_{mass2},
-      state_{state} {
-  check_lenght();
-  check_mass();
-  check_state();
-}
+DoublePendulum::DoublePendulum(State &state) : state_{state} { check_state(); }
 
 double DoublePendulum::pos_x1(double origin_x) {
-  return origin_x + lenght1_ * std::sin(state_.theta1);
+  return origin_x + std::sin(state_.theta1);
 }
 double DoublePendulum::pos_y1(double origin_y) {
-  return origin_y - lenght1_ * std::cos(state_.theta1);
+  return origin_y - std::cos(state_.theta1);
 }
 double DoublePendulum::pos_x2(double origin_x) {
-  return origin_x + lenght2_ * std::sin(state_.theta2);
+  return origin_x + std::sin(state_.theta2);
 }
 double DoublePendulum::pos_y2(double origin_y) {
-  return origin_y - lenght2_ * std::cos(state_.theta2);
+  return origin_y - std::cos(state_.theta2);
 }
 
-double &DoublePendulum::lenght1() { return lenght1_; }
-double &DoublePendulum::lenght2() { return lenght2_; }
-double &DoublePendulum::mass1() { return mass1_; }
-double &DoublePendulum::mass2() { return mass2_; }
 State &DoublePendulum::state() { return state_; }
 
 State DoublePendulum::derive(State const &state) {
-  double m1 = mass1_;
-  double m2 = mass2_;
-  double L1 = lenght1_;
-  double L2 = lenght2_;
+  double m1 = 1.;
+  double m2 = 1.;
+  double L1 = 1.;
+  double L2 = 1.;
   double th1 = state.theta1;
   double th2 = state.theta2;
   double w1 = state.omega1;
@@ -117,25 +90,6 @@ void DoublePendulum::evolution(double dt) {
   if (state_.theta2 > std::numbers::pi) {
     state_.theta2 -= 2 * std::numbers::pi;
   }
-}
-
-double DoublePendulum::kinetic() {
-  double kinetic1 = 0.5 * (mass1_ + mass2_) * lenght1_ * lenght1_ *
-                    state_.omega1 * state_.omega1;
-  double kinetic2 =
-      0.5 * mass2_ * lenght2_ * lenght2_ * state_.omega2 * state_.omega2;
-  double kinetic12 = mass2_ * lenght1_ * lenght2_ * state_.omega1 *
-                     state_.omega2 * std::cos(state_.theta1 - state_.theta2);
-
-  return kinetic1 + kinetic2 + kinetic12;
-}
-double DoublePendulum::potential() {
-  double potential1 = (mass1_ + mass2_) * constants::g * lenght1_ *
-                      (1 - std::cos(state_.theta1));
-  double potential2 =
-      mass2_ * constants::g * lenght2_ * (1 - std::cos(state_.theta2));
-
-  return potential1 + potential2;
 }
 // PENDULUM
 

@@ -11,9 +11,7 @@ int main(int argc, char *argv[]) {
 
   // creating the initial state and the double pedulum
   float lenght1 = 150.f;
-  double mass1 = 10.;
   float lenght2 = 150.f;
-  double mass2 = 10.;
 
   double theta1;
   if (argc > 1) {
@@ -29,8 +27,7 @@ int main(int argc, char *argv[]) {
   }
 
   pnd::State state{theta1, theta2, 0., 0.};
-  pnd::DoublePendulum pend{lenght1 / pix::scale, mass1, lenght2 / pix::scale,
-                           mass2, state};
+  pnd::DoublePendulum pend{state};
   sf::Vector2f origin(400.f, 400.f);
 
   // creating the graphical window, the pivot and the first vertical line (they
@@ -52,19 +49,6 @@ int main(int argc, char *argv[]) {
   // setting dragging information at their initial state
   bool dragging1 = false;
   bool dragging2 = false;
-
-  // creating the energy file and all the necessary variables (time, kinetic,
-  // potential and total energy)
-  double T{0.};
-  double K{0.};
-  double U{0.};
-  double E{0.};
-
-  std::ofstream file("data/energy.csv");
-  if (!file.is_open()) {
-    std::cerr << "Could not open energy.csv\n";
-  }
-  file << "Time,Kinetic,Potential,Total\n";
 
   // starting with the graphical simulation
   while (window.isOpen()) {
@@ -195,14 +179,6 @@ int main(int argc, char *argv[]) {
         float(std::numbers::pi / 2.f),
         float(std::numbers::pi / 2.f - pend.state().theta2), sf::Color::Cyan);
 
-    // getting time, kinetic, potential and total energy and putting them in the
-    // energy file
-    T += 17 * pnd::constants::dt;
-    K = pend.kinetic();
-    U = pend.potential();
-    E = K + U;
-    file << T << ',' << K << ',' << U << ',' << E << '\n';
-
     window.clear(sf::Color::Black);
 
     window.draw(rod1);
@@ -217,5 +193,4 @@ int main(int argc, char *argv[]) {
 
     window.display();
   }
-  file.close();
 }
