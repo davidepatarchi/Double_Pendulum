@@ -1,17 +1,20 @@
 #include "../rendering/render.hpp"
 #include "pendulum.hpp"
 
-#include <fstream>
-#include <iostream>
+#include <cmath>
+#include <stdexcept>
+#include <string>
 
 int main(int argc, char *argv[]) {
   if (argc > 3) {
-    throw std::runtime_error("Error: expected not more than 3 imput values");
+    throw std::runtime_error(
+        "Error: usage is double_pendulum [theta1] [theta2]");
   }
 
   // creating the initial state and the double pedulum
-  float lenght1 = 150.f;
-  float lenght2 = 150.f;
+  // both rods are 1 m long
+  float const lenght1 = float(pix::scale);
+  float const lenght2 = float(pix::scale);
 
   double theta1;
   if (argc > 1) {
@@ -29,11 +32,12 @@ int main(int argc, char *argv[]) {
   pnd::State state{theta1, theta2, 0., 0.};
   pnd::DoublePendulum pend{state};
   sf::Vector2f origin(400.f, 400.f);
+  constexpr int fps = 60;
 
   // creating the graphical window, the pivot and the first vertical line (they
   // don't need to be drawn more then one time)
   sf::RenderWindow window(sf::VideoMode({800, 800}), "Double Pendulum");
-  window.setFramerateLimit(60);
+  window.setFramerateLimit(fps);
 
   sf::CircleShape pivot(5.f);
   pivot.setFillColor(sf::Color::White);
@@ -49,6 +53,10 @@ int main(int argc, char *argv[]) {
   // setting dragging information at their initial state
   bool dragging1 = false;
   bool dragging2 = false;
+
+  // at 60 fps a frame lasts 1/60 s = 16.7 ms, that is about 17 steps of
+  // dt = 1 ms: the animation runs (almost) in real time
+  constexpr int steps_per_frame = int(1. / (fps * pnd::constants::dt) + 0.5);
 
   // starting with the graphical simulation
   while (window.isOpen()) {
@@ -110,7 +118,6 @@ int main(int argc, char *argv[]) {
         float dy = mouse.y - origin.y;
 
         pend.state().theta1 = std::atan2(dx, dy);
-        pend.state().omega1 = 0.0;
       }
 
       if (dragging2) {
@@ -124,13 +131,18 @@ int main(int argc, char *argv[]) {
         float dy = mouse.y - drag_vec.y;
 
         pend.state().theta2 = std::atan2(dx, dy);
-        pend.state().omega2 = 0.0;
       }
     }
 
-    // SPIEGARE PERCHE' 17
-    for (int i{0}; i < 17; ++i) {
-      pend.evolution();
+    // while a particle is held the pendulum is at rest; the evolution starts
+    // when the mouse button is released
+    if (dragging1 || dragging2) {
+      pend.state().omega1 = 0.0;
+      pend.state().omega2 = 0.0;
+    } else {
+      for (int i{0}; i < steps_per_frame; ++i) {
+        pend.evolution();
+      }
     }
 
     // getting particles position in order to draw the double pendulum
